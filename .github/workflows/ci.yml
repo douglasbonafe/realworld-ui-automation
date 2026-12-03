@@ -10,8 +10,10 @@ on:
 # out, seeds it and starts it before running its own suite. Each framework gets
 # its own job: they are independent, they run in parallel, and a failure names
 # the framework that broke.
+permissions:
+  contents: read
+
 env:
-  RWA_REPO: cypress-io/cypress-realworld-app
   BASE_URL: http://localhost:3000
   API_URL: http://localhost:3001
 
@@ -20,36 +22,37 @@ jobs:
     name: Type check (Cypress + Playwright)
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-node@v4
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
         with:
           node-version: 22
       - name: Type check Cypress suite
+        # CYPRESS_INSTALL_BINARY=0: type checking does not need the app binary.
+        env:
+          CYPRESS_INSTALL_BINARY: "0"
         working-directory: cypress-e2e
-        run: npm install --no-audit --no-fund && npm run typecheck
+        run: npm ci --no-audit --no-fund && npm run typecheck
       - name: Type check Playwright suite
         working-directory: playwright-e2e
-        # PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD keeps this job fast: type checking
-        # does not need a browser binary.
-        run: PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1 npm install --no-audit --no-fund && npm run typecheck
+        run: npm ci --no-audit --no-fund && npm run typecheck
 
   cypress:
     name: Cypress
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: ./.github/actions/start-app
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: 22
       - name: Install
         working-directory: cypress-e2e
-        run: npm install --no-audit --no-fund
+        run: npm ci --no-audit --no-fund
       - name: Run suite
         working-directory: cypress-e2e
         run: npm test
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: failure()
         with:
           name: cypress-artifacts
@@ -67,21 +70,21 @@ jobs:
       matrix:
         project: [chromium, firefox, webkit]
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: ./.github/actions/start-app
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@v7
         with:
           node-version: 22
       - name: Install
         working-directory: playwright-e2e
-        run: npm install --no-audit --no-fund
+        run: npm ci --no-audit --no-fund
       - name: Install browser
         working-directory: playwright-e2e
         run: npx playwright install --with-deps ${{ matrix.project }}
       - name: Run suite
         working-directory: playwright-e2e
         run: npx playwright test --project=${{ matrix.project }}
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: failure()
         with:
           # Traces live in here — this artifact is what turns a red CI run into
@@ -97,9 +100,9 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 40
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: ./.github/actions/start-app
-      - uses: actions/setup-java@v4
+      - uses: actions/setup-java@v6
         with:
           distribution: temurin
           java-version: "25"
@@ -109,7 +112,7 @@ jobs:
         # Chrome is preinstalled on ubuntu-latest runners; Selenium Manager
         # resolves the matching driver at runtime, so nothing is vendored.
         run: mvn -B test -Dbase.url=$BASE_URL -Dapi.url=$API_URL -Dheadless=true
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: failure()
         with:
           name: selenium-artifacts

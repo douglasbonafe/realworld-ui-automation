@@ -51,6 +51,10 @@ public class SignUpPage extends BasePage {
    * ENABLED submit button — the guard only engages once a field has been touched
    * and failed validation. Same behaviour as the sign-in form.
    */
+  public String firstNameHelperText() {
+    return textOf(By.id("firstName-helper-text"));
+  }
+
   public SignUpPage touchAndClearFirstName() {
     fill(FIRST_NAME, "x");
     fill(FIRST_NAME, "");

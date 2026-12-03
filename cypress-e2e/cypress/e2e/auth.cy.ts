@@ -65,6 +65,12 @@ describe("Authentication", () => {
     // for a protected route directly is the only way to prove that.
     cy.visit("/user/settings");
     cy.location("pathname").should("equal", "/signin");
+
+    // The redirect above is decided by client state. The server must have
+    // dropped the session too: the browser's cookies no longer authenticate.
+    cy.request({ url: `${Cypress.env("apiUrl")}/checkAuth`, failOnStatusCode: false })
+      .its("status")
+      .should("eq", 401);
   });
 
   it("registers a new account and signs in with it", () => {
@@ -95,6 +101,9 @@ describe("Authentication", () => {
     // Same Formik behaviour as the sign-in form: enabled while pristine.
     signUpPage.visit().shouldHaveEnabledSubmit();
 
-    signUpPage.touchAndClearFirstName().shouldHaveDisabledSubmit();
+    // The message, not just the disabled button: the other required fields are
+    // empty too, so the button would be disabled even if first name were
+    // optional. Only the field's own error proves its rule.
+    signUpPage.touchAndClearFirstName().shouldShowFirstNameRequired().shouldHaveDisabledSubmit();
   });
 });

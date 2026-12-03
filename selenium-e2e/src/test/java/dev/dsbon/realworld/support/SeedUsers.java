@@ -37,6 +37,11 @@ public final class SeedUsers {
     return byRole("contact");
   }
 
+  /** The only account whose profile the settings tests edit. */
+  public static SeedUser profile() {
+    return byRole("profile");
+  }
+
   private static SeedUser byRole(String role) {
     return SEED.users().stream()
         .filter(u -> role.equals(u.role()))

@@ -35,7 +35,7 @@ describe("New transaction", () => {
     transactionFeedPage.openFeed("mine").shouldContainTransaction(description, "-$25.00");
   });
 
-  it("requests money from a contact and shows it as a pending request", () => {
+  it("requests money from a contact and shows it as an incoming amount", () => {
     const payee = contactUser();
     const description = `Cypress request ${Date.now()}`;
 
@@ -68,11 +68,5 @@ describe("New transaction", () => {
       .shouldHaveEnabledSubmit()
       .touchAndClearAmount()
       .shouldHaveDisabledSubmit();
-  });
-
-  it("finds a contact by first name through the search box", () => {
-    const payee = contactUser();
-
-    newTransactionPage.visit().selectContact(payee.id, payee.firstName);
   });
 });

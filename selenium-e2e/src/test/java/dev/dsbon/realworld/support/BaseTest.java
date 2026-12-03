@@ -60,9 +60,11 @@ public abstract class BaseTest {
    * docs/framework-comparison.md.
    */
   protected void signInAsPrimaryUser() {
-    new SignInPage(driver)
-        .open()
-        .signInAs(SeedUsers.primary().username(), SeedUsers.defaultPassword());
+    signInAs(SeedUsers.primary());
+  }
+
+  protected void signInAs(SeedUsers.SeedUser user) {
+    new SignInPage(driver).open().signInAs(user.username(), SeedUsers.defaultPassword());
     new SideNav(driver).awaitVisible();
   }
 

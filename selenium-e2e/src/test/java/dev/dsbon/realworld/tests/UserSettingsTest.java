@@ -5,6 +5,7 @@ import static org.assertj.core.api.Assertions.assertThat;
 import dev.dsbon.realworld.pages.UserSettingsPage;
 import dev.dsbon.realworld.pages.UserSettingsPage.Profile;
 import dev.dsbon.realworld.support.BaseTest;
+import dev.dsbon.realworld.support.SeedUsers;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -12,9 +13,14 @@ import org.junit.jupiter.api.Test;
 @DisplayName("User settings")
 class UserSettingsTest extends BaseTest {
 
+  /**
+   * Signs in as the {@code profile} seed user, the only account any test edits.
+   * Test classes run concurrently, and no other class reads this account, so the
+   * edit cannot leak into them.
+   */
   @BeforeEach
   void signIn() {
-    signInAsPrimaryUser();
+    signInAs(SeedUsers.profile());
   }
 
   @Test

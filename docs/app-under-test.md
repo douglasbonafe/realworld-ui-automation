@@ -1,6 +1,6 @@
 # The application under test
 
-Everything on this page was read out of the [cypress-realworld-app](https://github.com/cypress-io/cypress-realworld-app) source on the `develop` branch, not inferred. Where a value could change upstream, the file that owns it is named so you can re-check it.
+Everything on this page was read out of the [cypress-realworld-app](https://github.com/cypress-io/cypress-realworld-app) source at commit `0729f68` (the commit CI pins), not inferred. Where a value could change upstream, the file that owns it is named so you can re-check it.
 
 ---
 
@@ -60,7 +60,7 @@ Unauthenticated access to any protected route redirects to `/signin`. That redir
 
 Every seeded account has the password **`s3cret`**. The seed file stores a bcrypt hash; the plaintext is confirmed by the application's own specs (`cypress/tests/ui/auth.spec.ts`).
 
-`shared/seed-users.json` in this repository mirrors that table and tags two accounts with roles — `primary` (the account tests log in as) and `contact` (the payment counterparty). Tests refer to roles, never to literal usernames, so a change upstream is a one-file fix.
+`shared/seed-users.json` in this repository mirrors that table and tags three accounts with roles: `primary` (the account most tests log in as, never edited), `contact` (the payment counterparty) and `profile` (the only account the user-settings tests edit). Tests refer to roles, never to literal usernames, so a change upstream is a one-file fix.
 
 > **`yarn db:seed` is a different command and will break the suite.** It *regenerates* the dataset with random names and ids. Only `db:seed:dev` restores the fixed set.
 

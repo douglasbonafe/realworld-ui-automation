@@ -1,6 +1,6 @@
 # Cypress vs Playwright vs Selenium
 
-Written after implementing the same fourteen scenarios three times against the same application. Where the three suites differ, the difference is the framework — the fixtures, viewport, assertions and page-object boundary are identical by construction.
+Written after implementing the same 17 tests three times against the same application. Where the three suites differ, the difference is the framework — the fixtures, viewport, assertions and page-object boundary are identical by construction.
 
 This is not a ranking. Each of these tools is the right answer to a different constraint.
 
@@ -66,7 +66,7 @@ Selenium 4 does expose CDP, which gets you some of this on Chromium — but it i
 
 ### Authentication reuse
 
-Fourteen tests × a full UI login is wasted time and, worse, gives every test a second way to fail.
+Seventeen tests × a full UI login is wasted time and, worse, gives every test a second way to fail.
 
 | | Mechanism | Logins per run |
 |---|---|---|
@@ -78,9 +78,9 @@ Selenium has no equivalent primitive. You can hand-roll one by injecting cookies
 
 ### Parallelism
 
-Playwright ships it: `fullyParallel: true` runs each file in its own worker process, on one machine, free. For this suite — four spec files, no shared mutable state except the profile tests — that is one line of configuration and close to a 4× wall-clock reduction.
+Playwright ships it: `fullyParallel: true` runs each file in its own worker process, on one machine, free. For this suite, four spec files whose only writes go to accounts no other spec reads, that is one line of configuration.
 
-Selenium inherits whatever the test runner offers. Here JUnit runs test *classes* concurrently (`junit-platform.properties`), each with its own browser — effective, but you own the decision about what is safe to parallelise, because several classes mutate the same seeded account.
+Selenium inherits whatever the test runner offers. Here JUnit runs test *classes* concurrently (`junit-platform.properties`), each with its own browser — effective, but you own the decision about what is safe to parallelise. Here that is safe because the only class that edits an account uses one no other class reads.
 
 Cypress parallelises across machines through its dashboard (paid) or through manual spec sharding in CI. On a single machine, specs run in sequence.
 
@@ -93,7 +93,7 @@ Playwright bundles patched builds of Chromium, Firefox and WebKit and treats all
 Different philosophies, both excellent:
 
 - **Cypress** is best *live*. The runner shows every command, and hovering one replays the DOM at that moment. For writing a test against an unfamiliar app, nothing beats it.
-- **Playwright** is best *after the fact*. `trace: "on-first-retry"` records a full DOM/network/console timeline of the failing run, which you open locally from a CI artifact. This is the difference between debugging a CI-only failure in minutes and never reproducing it.
+- **Playwright** is best *after the fact*. `trace: "retain-on-failure"` keeps a full DOM/network/console timeline of each failing test, which you open locally from a CI artifact. This is the difference between debugging a CI-only failure in minutes and never reproducing it.
 - **Selenium** gives you screenshots and logs. This suite adds a `TestWatcher` extension to capture a PNG on failure, which is the practical floor.
 
 ### Language
@@ -106,13 +106,13 @@ For a team whose services, tooling and hiring are all JVM, that is not a footnot
 
 ## Verbosity, measured
 
-Line counts for the same fourteen scenarios, excluding comments and blank lines:
+Line counts for the same 17 tests, excluding comments and blank lines (December 2026):
 
 | | Specs | Page objects | Support + config | Total |
 |---|---:|---:|---:|---:|
-| Cypress | 152 | 293 | 190 | **635** |
-| Playwright | 178 | 321 | 156 | **655** |
-| Selenium | 214 | 536 | 205 | **955** |
+| Cypress | 150 | 293 | 191 | **634** |
+| Playwright | 185 | 321 | 157 | **663** |
+| Selenium | 215 | 536 | 209 | **960** |
 
 Counted with:
 
@@ -120,7 +120,7 @@ Counted with:
 cat <files> | grep -vE '^\s*($|//|/\*|\*|\*/)' | wc -l
 ```
 
-These are the numbers **after** all three suites went green against a live application — which matters, because the gap widened as they were stabilised. An earlier count, taken when the code merely looked right, had Selenium about 30% larger. Making it actually pass took it to ~50%, and **every line of that growth landed in the page-object layer**:
+Selenium is about 50% larger, and the difference sits in the page-object layer, in helpers the other two runtimes make unnecessary:
 
 - `clickUntil` — click until a real outcome holds, for idempotent targets
 - `clickThenSettle` — at most two dispatches, for buttons that move money
@@ -128,11 +128,11 @@ These are the numbers **after** all three suites went green against a live appli
 - a verified `fill` — because `sendKeys` is fire-and-forget
 - a React-aware native value setter — because controlled inputs ignore plain assignment
 
-Cypress and Playwright needed none of it. Re-resolving elements and retrying actionability is what their runtimes already do on every command, so the same fourteen scenarios simply never hit those failure modes. That is the honest cost of WebDriver's resolve-once-dispatch-once model, and it is invisible until you run the suite against a real React app on a loaded CI runner.
+Cypress and Playwright needed none of it. Re-resolving elements and retrying actionability is what their runtimes already do on every command, so the same tests simply never hit those failure modes. That is the honest cost of WebDriver's resolve-once-dispatch-once model, and it is invisible until you run the suite against a real React app on a loaded CI runner.
 
 Java's syntax accounts for a little of the rest. Once the scaffolding exists, adding the *next* test costs roughly the same in all three.
 
-Cypress and Playwright come out within 4% of each other, which is itself a finding — the ergonomic gap between them is real but small once page objects are in place, and the meaningful differences are architectural rather than syntactic.
+Cypress and Playwright come out within 5% of each other, which is itself a finding — the ergonomic gap between them is real but small once page objects are in place, and the meaningful differences are architectural rather than syntactic.
 
 ---
 

@@ -1,5 +1,5 @@
 import { test, expect } from "../fixtures/test";
-import { DEFAULT_PASSWORD, PRIMARY_USER } from "../fixtures/seed-users";
+import { API_URL, DEFAULT_PASSWORD, PRIMARY_USER } from "../fixtures/seed-users";
 
 /**
  * Authentication.
@@ -84,6 +84,11 @@ test.describe("Authentication", () => {
     // Requesting a protected route directly is the only way to prove that.
     await page.goto("/user/settings");
     await expect(page).toHaveURL(/\/signin$/);
+
+    // The redirect above is decided by client state. The server must have
+    // dropped the session too: the context's cookies no longer authenticate.
+    const checkAuth = await page.request.get(`${API_URL}/checkAuth`);
+    expect(checkAuth.status()).toBe(401);
   });
 
   test("registers a new account and signs in with it", async ({
@@ -121,7 +126,11 @@ test.describe("Authentication", () => {
     await signUpPage.goto();
     await signUpPage.expectSubmitEnabled();
 
+    // The message, not just the disabled button: the other required fields are
+    // empty too, so the button would be disabled even if first name were
+    // optional. Only the field's own error proves its rule.
     await signUpPage.touchAndClearFirstName();
+    await signUpPage.expectFirstNameRequired();
     await signUpPage.expectSubmitDisabled();
   });
 });

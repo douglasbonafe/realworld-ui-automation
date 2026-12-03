@@ -50,6 +50,13 @@ export class SignUpPage {
    * submit button. The guard only engages once a field has been touched and
    * failed validation — see SignInPage for the same behaviour.
    */
+  shouldShowFirstNameRequired(): this {
+    cy.get("#firstName-helper-text")
+      .should("be.visible")
+      .and("contain.text", "First Name is required");
+    return this;
+  }
+
   touchAndClearFirstName(): this {
     cy.get(SEL.signUp.firstName).type("x").clear().blur();
     return this;
