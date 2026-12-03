@@ -7,7 +7,11 @@
     "the app's own specs use that literal).",
     "",
     "If the app is re-seeded with `yarn db:seed` (which regenerates random data), these",
-    "ids and usernames change. Re-run `yarn db:seed:dev` to get this exact set back."
+    "ids and usernames change. Re-run `yarn db:seed:dev` to get this exact set back.",
+    "",
+    "Roles: `primary` is the shared signed-in user and is never modified. `contact` is",
+    "the payee. `profile` is the only account the user-settings tests edit, so no other",
+    "test reads data those tests change, whatever order or concurrency they run in."
   ],
   "defaultPassword": "s3cret",
   "users": [
@@ -30,7 +34,7 @@
       "username": "Dina20",
       "firstName": "Darrel",
       "lastName": "Ortiz",
-      "role": "spare"
+      "role": "profile"
     },
     {
       "id": "M1ty1gR8B3",

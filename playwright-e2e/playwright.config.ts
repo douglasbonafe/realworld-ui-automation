@@ -41,7 +41,10 @@ export default defineConfig({
 
   // Fail the run if someone leaves a `test.only` in a committed file.
   forbidOnly: !!process.env.CI,
-  retries: process.env.CI ? 2 : 0,
+  // No retries: the app runs locally from a pinned commit with fixed seed data,
+  // so a retry would only hide a real failure or a test bug. Cypress and
+  // Selenium do the same.
+  retries: 0,
 
   reporter: process.env.CI
     ? [["github"], ["html", { open: "never" }], ["junit", { outputFile: "test-results/junit.xml" }]]
@@ -49,11 +52,9 @@ export default defineConfig({
 
   use: {
     baseURL: BASE_URL,
-    // Traces are the single highest-value setting in this file: on the first
-    // retry Playwright records a full DOM/network/console timeline you can step
-    // through afterwards, which usually turns "flaky in CI" into a five-minute
-    // diagnosis.
-    trace: "on-first-retry",
+    // A full DOM/network/console timeline of every failed test, uploaded by CI.
+    // With no retries, "on-first-retry" would never record anything.
+    trace: "retain-on-failure",
     screenshot: "only-on-failure",
     video: "retain-on-failure",
     testIdAttribute: "data-test",

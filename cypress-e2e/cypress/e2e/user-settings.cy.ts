@@ -1,5 +1,6 @@
+import { sideNav } from "../pages/SideNav";
 import { userSettingsPage } from "../pages/UserSettingsPage";
-import { primaryUser } from "../support/types";
+import { profileUser } from "../support/types";
 
 /**
  * Profile settings.
@@ -7,10 +8,14 @@ import { primaryUser } from "../support/types";
  * The interesting assertion is not "the form accepted my input" — it is "the
  * value survived a page reload", which is the only way to prove the change was
  * persisted rather than held in component state.
+ *
+ * These tests sign in as the `profile` seed user, the only account whose
+ * profile any test edits. No other spec reads that account, so the edit cannot
+ * leak into another test.
  */
 describe("User settings", () => {
   beforeEach(() => {
-    cy.login(primaryUser().username);
+    cy.login(profileUser().username);
   });
 
   it("persists an updated profile across a reload", () => {
@@ -29,6 +34,9 @@ describe("User settings", () => {
 
     userSettingsPage.visit().fill(updated).save();
     cy.wait("@updateUser").its("response.statusCode").should("eq", 204);
+    // The drawer showing the new name proves the client holds the updated user,
+    // not just the server. The other two suites wait on the same signal.
+    sideNav.shouldShowFullName(updated.firstName, updated.lastName);
 
     cy.reload();
     userSettingsPage.shouldHaveValues(updated);

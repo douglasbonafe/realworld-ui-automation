@@ -8,8 +8,10 @@ import dev.dsbon.realworld.pages.SignInPage;
 import dev.dsbon.realworld.pages.SignUpPage;
 import dev.dsbon.realworld.support.BaseTest;
 import dev.dsbon.realworld.support.SeedUsers;
+import dev.dsbon.realworld.support.TestConfig;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import org.openqa.selenium.JavascriptExecutor;
 
 @DisplayName("Authentication")
 class AuthTest extends BaseTest {
@@ -85,9 +87,20 @@ class AuthTest extends BaseTest {
 
     // Signing out must invalidate the session, not merely navigate away.
     // Requesting a protected route directly is the only way to prove that.
-    driver.get(dev.dsbon.realworld.support.TestConfig.BASE_URL + "/user/settings");
+    driver.get(TestConfig.BASE_URL + "/user/settings");
     signIn.awaitVisible();
     assertThat(signIn.currentPath()).isEqualTo("/signin");
+
+    // The redirect above is decided by client state. The server must have
+    // dropped the session too: the browser's cookies no longer authenticate.
+    Object status =
+        ((JavascriptExecutor) driver)
+            .executeAsyncScript(
+                "const done = arguments[arguments.length - 1];"
+                    + "fetch(arguments[0] + '/checkAuth', {credentials: 'include'})"
+                    + ".then(r => done(r.status), e => done(String(e)));",
+                TestConfig.API_URL);
+    assertThat(status).isEqualTo(401L);
   }
 
   @Test
@@ -120,6 +133,11 @@ class AuthTest extends BaseTest {
     // Same Formik behaviour as the sign-in form: enabled while pristine.
     assertThat(page.isSubmitEnabled()).as("pristine form").isTrue();
 
-    page.touchAndClearFirstName().awaitSubmitDisabled();
+    // The message, not just the disabled button: the other required fields are
+    // empty too, so the button would be disabled even if first name were
+    // optional. Only the field's own error proves its rule.
+    page.touchAndClearFirstName();
+    assertThat(page.firstNameHelperText()).contains("First Name is required");
+    page.awaitSubmitDisabled();
   }
 }

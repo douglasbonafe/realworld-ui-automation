@@ -1,4 +1,5 @@
 import { test } from "../fixtures/test";
+import { DEFAULT_PASSWORD, PROFILE_USER } from "../fixtures/seed-users";
 
 /**
  * Profile settings.
@@ -8,9 +9,18 @@ import { test } from "../fixtures/test";
  * rather than held in component state.
  */
 test.describe("User settings", () => {
-  // Serial, because both tests mutate the same shared account. Running them in
-  // parallel would let one clear a field while the other is asserting on it.
+  // These tests edit a profile, so they sign in as the `profile` seed user
+  // instead of reusing the shared primary session. No other spec reads that
+  // account, so the edit cannot leak into a test running in another worker.
+  // Serial, because the two tests here do share it.
   test.describe.configure({ mode: "serial" });
+  test.use({ storageState: { cookies: [], origins: [] } });
+
+  test.beforeEach(async ({ signInPage, sideNav }) => {
+    await signInPage.goto();
+    await signInPage.signInAs(PROFILE_USER.username, DEFAULT_PASSWORD);
+    await sideNav.expectSignedInAs(PROFILE_USER.username);
+  });
 
   test("persists an updated profile across a reload", async ({ page, userSettingsPage }) => {
     const stamp = Date.now().toString().slice(-6);

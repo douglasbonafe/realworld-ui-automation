@@ -157,5 +157,5 @@ The `setup` project deliberately logs in through the **UI** rather than the API.
 
 - **A BDD layer (Cucumber, Gherkin).** It adds a translation step and a step-definition registry. Worth it when non-engineers genuinely author scenarios; pure overhead when they do not. Nobody outside engineering reads this suite.
 - **A reporting service.** Cypress writes screenshots and video, Playwright an HTML report with traces, Selenium screenshots and Surefire XML. All three are uploaded as CI artifacts. A hosted dashboard is a good thing to add when a team needs history and flake tracking — it is not needed to demonstrate the suites.
-- **Retries as a local default.** Both retrying frameworks retry only in CI. Locally a flake should be loud so you fix it; in CI a retry keeps an unrelated pull request from being blocked by infrastructure noise. Every retry is still reported, so persistent flake stays visible.
+- **Retries.** None of the three suites retries a failed test, locally or in CI. The app runs from a pinned commit with fixed seed data, so a retry could only hide a real failure or a test bug.
 - **Visual regression, accessibility and performance axes.** Separate concerns, separate tools, and they would muddy a framework comparison.

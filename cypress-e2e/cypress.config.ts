@@ -42,10 +42,10 @@ export default defineConfig({
     video: false,
     screenshotOnRunFailure: true,
 
-    // Two retries in CI, none locally. Locally a flake should be loud so you fix
-    // it; in CI a retry keeps an unrelated PR from being blocked by infrastructure
-    // noise. Every retry is still reported, so persistent flake stays visible.
-    retries: { runMode: 2, openMode: 0 },
+    // No retries, in CI or locally. The app runs locally from a pinned commit
+    // with fixed seed data, so a failure is a real failure or a test bug, and a
+    // retry would hide which. The Playwright and Selenium suites do the same.
+    retries: 0,
 
     // Default 4s. The RWA dev server is Vite + an in-memory JSON database, so
     // most interactions settle well under a second; 8s covers the cold first

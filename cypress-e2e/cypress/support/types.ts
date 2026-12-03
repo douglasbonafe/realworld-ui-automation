@@ -3,7 +3,7 @@ export interface SeedUser {
   username: string;
   firstName: string;
   lastName: string;
-  role: "primary" | "contact" | "spare";
+  role: "primary" | "contact" | "profile" | "spare";
 }
 
 /** The user every test logs in as unless it says otherwise. */
@@ -11,6 +11,9 @@ export const primaryUser = (): SeedUser => userByRole("primary");
 
 /** A second, distinct account — the counterparty in payment tests. */
 export const contactUser = (): SeedUser => userByRole("contact");
+
+/** The only account whose profile the settings tests edit. */
+export const profileUser = (): SeedUser => userByRole("profile");
 
 export const defaultPassword = (): string => Cypress.env("defaultPassword") as string;
 

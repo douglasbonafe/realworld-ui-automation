@@ -6,7 +6,7 @@ export interface SeedUser {
   username: string;
   firstName: string;
   lastName: string;
-  role: "primary" | "contact" | "spare";
+  role: "primary" | "contact" | "profile" | "spare";
 }
 
 interface SeedFile {
@@ -25,6 +25,9 @@ const seed: SeedFile = JSON.parse(
 
 export const DEFAULT_PASSWORD = seed.defaultPassword;
 
+/** The app's Express API, for the few checks made below the UI. */
+export const API_URL = process.env.API_URL ?? "http://localhost:3001";
+
 export function userByRole(role: SeedUser["role"]): SeedUser {
   const match = seed.users.find((u) => u.role === role);
   if (!match) {
@@ -38,6 +41,8 @@ export function userByRole(role: SeedUser["role"]): SeedUser {
 
 export const PRIMARY_USER = userByRole("primary");
 export const CONTACT_USER = userByRole("contact");
+/** The only account whose profile the settings tests edit. */
+export const PROFILE_USER = userByRole("profile");
 
 /** Storage state written by the setup project and reused by every test. */
 export const STORAGE_STATE = fileURLToPath(new URL("../.auth/primary-user.json", import.meta.url));

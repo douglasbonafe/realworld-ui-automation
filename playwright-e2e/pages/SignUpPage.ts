@@ -56,6 +56,12 @@ export class SignUpPage {
    * submit button — the guard only engages once a field has been touched and
    * failed validation. Same behaviour as the sign-in form.
    */
+  async expectFirstNameRequired(): Promise<void> {
+    await expect(this.page.locator("#firstName-helper-text")).toContainText(
+      "First Name is required",
+    );
+  }
+
   async touchAndClearFirstName(): Promise<void> {
     await this.firstName.fill("x");
     await this.firstName.fill("");
