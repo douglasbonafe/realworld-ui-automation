@@ -80,7 +80,7 @@ jobs:
         run: npm ci --no-audit --no-fund
       - name: Install browser
         working-directory: playwright-e2e
-        run: npx playwright install --with-deps ${{ matrix.project }}
+        run: npx playwright install --with-deps chromium ${{ matrix.project }}
       - name: Run suite
         working-directory: playwright-e2e
         run: npx playwright test --project=${{ matrix.project }}
