@@ -1,5 +1,7 @@
 # RealWorld UI Automation
 
+> **Demo project, demo pipeline.** This repository is a portfolio demo, so its CI is a demo too. To save GitHub Actions minutes it does not run on every push or pull request: it runs on a schedule, on the 1st and 16th of each month (about every 15 days), and on demand from the Actions tab. To use it as a real gate, add `push` and `pull_request` triggers back to the workflow. GitHub pauses scheduled workflows after 60 days without repository activity; re-enable them from the Actions tab.
+
 One end-to-end suite for [cypress-realworld-app](https://github.com/cypress-io/cypress-realworld-app) (a Venmo-style payment app: React, Express, XState), written three times:
 
 | Directory | Stack |
@@ -48,7 +50,7 @@ All three accept another target: `BASE_URL` and `API_URL` (Playwright), `CYPRESS
 
 ## CI
 
-`.github/workflows/ci.yml` runs on pushes to `main` and on pull requests. A composite action (`.github/actions/start-app`) checks out the app at the pinned commit, seeds it with `db:seed:dev`, starts it, and polls until both ports answer. Then, in parallel:
+`.github/workflows/ci.yml` runs on the 1st and 16th of each month and on demand. A composite action (`.github/actions/start-app`) checks out the app at the pinned commit, seeds it with `db:seed:dev`, starts it, and polls until both ports answer. Then, in parallel:
 
 - **static-checks**: `tsc --noEmit` on both TypeScript suites
 - **cypress**: the Cypress suite, headless
