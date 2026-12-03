@@ -1,15 +1,13 @@
 name: E2E
 
+# Demo project: to keep GitHub Actions spend down, CI does not run on every
+# push or pull request. It runs on the 1st and 16th of each month (about every
+# 15 days) and on demand from the Actions tab (workflow_dispatch).
 on:
-  push:
-    branches: [main]
-  pull_request:
+  schedule:
+    - cron: "51 6 1,16 * *"
   workflow_dispatch:
 
-# The application under test is a separate repository, so every job checks it
-# out, seeds it and starts it before running its own suite. Each framework gets
-# its own job: they are independent, they run in parallel, and a failure names
-# the framework that broke.
 permissions:
   contents: read
 
